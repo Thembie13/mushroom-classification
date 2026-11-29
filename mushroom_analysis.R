@@ -5,7 +5,7 @@
 library(dplyr)
 
 #dataset
-mushrooms <- read.csv("~/Desktop/secondary_data_shuffled.csv", sep = ";", 
+mushrooms <- read.csv("data/secondary_data_shuffled.csv", sep = ";", 
                       na.strings = "",
                       stringsAsFactors = TRUE)
 
@@ -38,8 +38,8 @@ missing_col <- c("cap.surface", "gill.attachment", "gill.spacing", "ring.type")
 for (col in missing_col){
   #turn into characters 
   mushrooms[[col]] <- as.character(mushrooms[[col]])
-  #N/A to missing, m is for missing
-  mushrooms[[col]][is.na(mushrooms[[col]])] <- "m"
+# Replace NA with a distinct Missing category
+  mushrooms[[col]][is.na(mushrooms[[col]])] <- "Missing"
   #back to factor 
   mushrooms[[col]] <- as.factor(mushrooms[[col]])
 }
