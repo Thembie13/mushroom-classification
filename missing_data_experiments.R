@@ -47,7 +47,7 @@ run_missing_data_experiments <- function(
   methods <- c("missing_category", "mode_median")
   dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
-  # Learn every replacement and factor level from  trial's TRAINING data.
+  
   prepare_pair <- function(training, testing, method) {
     unseen_count <- 0L
     for (column in numeric_features) {
@@ -74,8 +74,7 @@ run_missing_data_experiments <- function(
       training_levels <- sort(unique(training[[column]]))
       unseen <- !testing[[column]] %in% training_levels
       unseen_count <- unseen_count + sum(unseen)
-      # An unseen category cannot get an estimated coefficient. Use the
-      # training missing category if available, otherwise the training mode.
+      
       fallback <- if (method == "missing_category" && "Missing" %in% training_levels) {
         "Missing"
       } else mode_value
