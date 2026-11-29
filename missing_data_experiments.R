@@ -28,8 +28,7 @@ run_missing_data_experiments <- function(
   numeric_features <- features[vapply(train[features], is.numeric, logical(1))]
   categorical_features <- setdiff(features, numeric_features)
 
-  # The baseline encoded original blank cells as "Missing". Restore those
-  # cells to NA in COPIES; the saved split and original CSV remain unchanged.
+  
   restore_missing <- function(data) {
     data$class <- factor(as.character(data$class), levels = c("e", "p"))
     for (column in categorical_features) {
@@ -48,7 +47,7 @@ run_missing_data_experiments <- function(
   methods <- c("missing_category", "mode_median")
   dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
-  # Learn every replacement and factor level from this trial's TRAINING data.
+  # Learn every replacement and factor level from  trial's TRAINING data.
   prepare_pair <- function(training, testing, method) {
     unseen_count <- 0L
     for (column in numeric_features) {
@@ -58,8 +57,7 @@ run_missing_data_experiments <- function(
       if (!is.finite(replacement)) stop(paste("No observed training values:", column))
       training[[column]][training_missing] <- replacement
       testing[[column]][testing_missing] <- replacement
-      # Explicit-missingness method: preserve numerical absence as an indicator.
-      # A constant indicator is omitted to avoid a redundant model column.
+      
       if (method == "missing_category" && length(unique(training_missing)) > 1L) {
         indicator <- paste0(column, ".was_missing")
         training[[indicator]] <- as.integer(training_missing)
@@ -107,9 +105,7 @@ run_missing_data_experiments <- function(
          correctly_poisonous = tp, correctly_edible = tn)
   }
 
-  # Uniform random masks simulate MCAR (missing completely at random).
-  # Independent masks for train and test; shared between treatments.
-  # Within each repetition  masks nested as  rate increases.
+  
   trial_results <- list()
   zero_cache <- list()
   result_number <- 0L
@@ -198,7 +194,7 @@ run_missing_data_experiments <- function(
           file.path(output_dir, "experiment_results.rds"))
   writeLines(capture.output(sessionInfo()), file.path(output_dir, "session_info.txt"))
 
-  # Error bars show +/- one SD across masks, NOT confidence intervals.
+  
   png(file.path(output_dir, "missing_data_comparison.png"),
       width = 1800, height = 950, res = 150)
   par(mfrow = c(1, 2), mar = c(6, 4.5, 4, 1), oma = c(2, 0, 0, 0))
@@ -241,8 +237,7 @@ run_missing_data_experiments <- function(
   invisible(list(trials = trials, summary = summary))
 }
 
-# Normal source() runs the full experiment. Set this option only when checking
-# the function with a smaller configuration: options(mushroom.skip_run = TRUE).
+
 if (!isTRUE(getOption("mushroom.skip_run", FALSE))) {
   missing_data_results <- run_missing_data_experiments()
 }
