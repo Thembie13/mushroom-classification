@@ -107,4 +107,54 @@ Artificial missingness is completely random; real missingness may follow differe
 
 Graph error bars show one standard deviation across random masks, not confidence intervals across datasets or train/test splits.
 
-A second-dataset comparison is planned but has not yet been completed.
+Cross-dataset testing is included below. Detailed mappings and limitations are documented in `CROSS_DATASET_METHODS.md`.
+
+
+## Cross-dataset comparison
+
+We additionally use the UCI Mushroom dataset (8,124 hypothetical records and
+22 input features): https://archive.ics.uci.edu/dataset/73/mushroom
+
+Seven categorical concepts are aligned from the published codebooks: cap shape,
+cap surface, cap color, gill color, ring presence, ring type, and habitat.
+Matching uses meanings rather than blindly matching letter codes. For example,
+UCI ring-type `f` means flaring, whereas the newer dataset uses `r` for flaring.
+UCI ring counts are converted to ring presence. Categories outside the chosen
+common vocabulary are explicitly pooled into `other`, with counts audited.
+
+We fit the shared-feature model on original training records only, then evaluate
+that same fitted model on the original test records and UCI. The sources remain
+separate, the threshold is fixed at 0.5, and UCI outcomes are not used for fitting,
+model selection, or threshold selection.
+
+| Model and evaluation source | Accuracy | Actual poisonous predicted edible |
+| --- | --- | --- |
+| Original 15-feature model, original test set | 77.62% | 21.50% |
+| Seven-feature model, original test set | 68.53% | 27.24% |
+| Same seven-feature model, UCI dataset | 40.37% | 53.37% |
+
+The seven-feature model transferred poorly under this harmonization. A constant
+predictor using the original training majority class (poisonous) obtains 48.20%
+on UCI, exceeding the transferred model's accuracy. Performance is also low on
+the UCI sensitivity subset without any pooled `other` categories (39.33%),
+although this subset has a different sample composition.
+
+The sources differ considerably: ring presence is 24.98% in the original test
+set and 99.56% in UCI. This documents a source difference, not a causal explanation
+for the accuracy gap. Both datasets are book-derived/hypothetical, species
+independence is unverified, and pooling removes biological detail.
+
+Run from the repository root:
+
+```r
+source("cross_dataset_analysis.R")
+```
+
+The included `data/uci_mushroom_1987.csv` preserves all original UCI records and
+adds column headings. Source, license, and raw-data checksum are documented in
+`data/uci_mushroom_1987_SOURCE.md`. No additional R packages are required.
+
+Outputs are saved under `results/cross_dataset/`, including comparison metrics,
+confusion matrices, per-record predictions, a graph, feature mappings, pooling
+and distribution audits, an unseen-category audit, and the saved shared model.
+The mapping and evaluation decisions are detailed in `CROSS_DATASET_METHODS.md`.
