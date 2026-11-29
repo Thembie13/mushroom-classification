@@ -18,9 +18,7 @@ run_cross_dataset_analysis <- function(
   stopifnot(all(as.character(uci$class) %in% c("e", "p")))
   dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
-  # Semantic mappings fixed from the two published codebooks BEFORE scoring.
-  # "other" pools documented categories outside the chosen common vocabulary;
-  # it does not mean that their detailed biological meanings are identical.
+  
   colours <- c(n = "brown", b = "buff", g = "gray", r = "green", p = "pink",
                u = "purple", e = "red", w = "white", y = "yellow")
   gill_colours <- c(colours, k = "black", o = "orange")
@@ -100,7 +98,7 @@ run_cross_dataset_analysis <- function(
   external <- align(uci, "1987")
   features <- names(feature_maps)
 
-  # Save an audit before handling any category unseen in original training.
+  
   audit <- list()
   frames <- list(original_train = training, original_test = testing, uci_1987 = external)
   distributions <- list()
@@ -125,8 +123,7 @@ run_cross_dataset_analysis <- function(
   unpooled_test <- rowSums(testing[features] == "other") == 0L
   unpooled_external <- rowSums(external[features] == "other") == 0L
 
-  # Diagnose overlap in the REDUCED feature representation. Equal signatures
-  # do not prove duplicate physical specimens, particularly for simulated data.
+  
   signature <- function(data) do.call(paste, c(data[features], sep = "|"))
   training_signatures <- unique(signature(training))
   signature_overlap <- data.frame(
@@ -205,8 +202,7 @@ run_cross_dataset_analysis <- function(
   write.csv(metrics, file.path(output_dir, "comparison_metrics.csv"), row.names = FALSE)
   write.csv(do.call(rbind, confusion_rows), file.path(output_dir, "confusion_matrices.csv"), row.names = FALSE)
   write.csv(do.call(rbind, prediction_rows), file.path(output_dir, "predictions.csv"), row.names = FALSE)
-  # Avoid serializing this entire function's workspace through formula environments.
-  # The fitted coefficients, QR decomposition and factor levels are retained.
+ 
   model_for_save <- shared_model
   attr(model_for_save$terms, ".Environment") <- baseenv()
   environment(model_for_save$formula) <- baseenv()
