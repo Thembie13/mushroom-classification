@@ -67,6 +67,12 @@ train <- sample(1:nrow(mushrooms), nrow(mushrooms) * 0.8)
 train.data <- mushrooms[train, ]
 test.data <- mushrooms[-train, ]
 
+dir.create("results", showWarnings = FALSE)
+
+saveRDS(
+  list(train = train.data, test = test.data),
+  file = "results/baseline_split.rds"
+)
 #baseline model - all 
 glm_all <- glm(class ~ ., data = train.data, family = binomial)
 summary(glm_all)
