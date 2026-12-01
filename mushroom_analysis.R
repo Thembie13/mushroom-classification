@@ -1,8 +1,6 @@
 # Tsithembile Tembo & Sanad Salem
 # Predicting edible (e)  vs. poisonous (p) mushrooms 
 
-#packages
-library(dplyr)
 
 #dataset
 mushrooms <- read.csv("data/secondary_data_shuffled.csv", sep = ";", 
@@ -49,7 +47,7 @@ sum(is.na(mushrooms))
 
 #deal with duplication 
 sum(duplicated(mushrooms))
-mushrooms <- distinct(mushrooms)
+mushrooms <- unique(mushrooms)
 sum(duplicated(mushrooms))
 
 
