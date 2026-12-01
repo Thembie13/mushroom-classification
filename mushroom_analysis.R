@@ -1,4 +1,4 @@
-# Tsithembile Tembo & 
+# Tsithembile Tembo & Sanad Salem
 # Predicting edible (e)  vs. poisonous (p) mushrooms 
 
 #packages
