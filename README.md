@@ -60,13 +60,7 @@ We also report poisonous-class precision, recall, F1, and poisonous-as-edible er
 
 ## Running the project
 
-Requirements: R and the `dplyr` package. RStudio can be used to run the scripts.
-
-Install the baseline dependency if needed:
-
-```r
-install.packages("dplyr")
-```
+Requirements: R. RStudio can be used to run the scripts.
 
 Set the working directory to the repository root.
 
